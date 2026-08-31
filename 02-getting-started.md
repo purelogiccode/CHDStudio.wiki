@@ -19,7 +19,7 @@
 
 ## 2.2 Installation (End Users)
 
-1. Download the latest binary from the [Releases page](https://github.com/drpetersonfernandes/BatchConvertToCHD/releases).
+1. Download the latest binary from the [Releases page](https://github.com/purelogiccode/BatchConvertToCHD/releases).
 2. Extract the contents to a permanent folder (do **not** run from a temp/Downloads folder if you want update/self-containment to behave).
 3. **Important**: keep all `.exe` files (including ARM64 variants) in the same directory as `BatchConvertToCHD.exe` — `chdman.exe` and `7za.exe` are located relative to the app's base directory (`MainWindow.xaml.cs:96–101`).
 4. Launch `BatchConvertToCHD.exe`.
@@ -30,7 +30,7 @@
 
 ```bash
 # Clone
-git clone https://github.com/drpetersonfernandes/BatchConvertToCHD.git
+git clone https://github.com/purelogiccode/BatchConvertToCHD.git
 cd CSharp_BatchConvertToCHD
 
 # Build the whole solution
@@ -53,16 +53,16 @@ The solution contains five projects:
 | `CSOSharp` | class library (CSO decompression) | `net10.0;net8.0` |
 | `PBPSharp` | class library (PBP/SFO parsing) | `net10.0;net8.0` |
 
-> **Note**: `chdman.exe` and `7za.exe` are copied to the output directory by the build (`BatchConvertToCHD.csproj:26–40`). The libraries are referenced as project references, not NuGet packages, except `CHDSharp` (NuGet 1.2.0) and other packages listed below.
+> **Note**: `chdman.exe` and `7za.exe` are copied to the output directory by the build (`BatchConvertToCHD.csproj:26–40`). The libraries are referenced as project references, not NuGet packages, except `CHDSharp` (NuGet 1.4.3) and other packages listed below.
 
 ### NuGet dependencies (application)
 
 | Package | Version | Purpose |
 |---------|---------|---------|
-| CHDSharp | 1.2.0 | Pure C# CHD reading, verification, extraction |
+| CHDSharp | 1.4.3 | Pure C# CHD reading, verification, extraction, and creation (chdman byte-identical output) |
 | WPF-UI | 4.3.0 | Fluent Design theming and controls |
 | SharpCompress | 0.50.x | Archive extraction (7z/rar), and bzip2 decompression for ISZ chunks |
-| NAudio | 2.3.0 | MP3 decoding via Media Foundation |
+| NAudio | 3.0.1 | MP3 decoding via Media Foundation |
 | Serilog | 4.4.0 | Structured logging |
 | Serilog.Sinks.File | 7.0.0 | Rolling file logs |
 | Serilog.Sinks.Debug | 3.0.0 | Debugger sink |
