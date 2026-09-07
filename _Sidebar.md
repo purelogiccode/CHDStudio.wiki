@@ -17,7 +17,8 @@
 - [Testing](11-testing)
 - [Application Data](12-application-data)
 - [Troubleshooting](13-troubleshooting)
+- [What's New](WhatsNew)
 
 ---
 
-[GitHub Repository](https://github.com/drpetersonfernandes/BatchConvertToCHD) · [Releases](https://github.com/drpetersonfernandes/BatchConvertToCHD/releases)
+[GitHub Repository](https://github.com/purelogiccode/BatchConvertToCHD) · [Releases](https://github.com/purelogiccode/BatchConvertToCHD/releases)
