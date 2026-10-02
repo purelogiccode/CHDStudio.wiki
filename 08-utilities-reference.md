@@ -1,6 +1,6 @@
 # 8. Utilities Reference
 
-All classes live in `BatchConvertToCHD.Avalonia/Utilities/` (and `Models/` where noted).
+All classes live in `BatchConvertToCHD/Utilities/` (and `Models/` where noted).
 
 ---
 
