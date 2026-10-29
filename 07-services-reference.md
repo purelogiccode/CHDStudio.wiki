@@ -74,7 +74,7 @@ Serilog sink that forwards **Warning and above** log events to `BugReportService
 
 `internal class BugReportService` (`BugReportService.cs:14`)
 
-Client for the PureLogicCode BugReport API. Full details and the exclusion list in [Bug Reporting System](09-bug-reporting.md).
+Client for the PureLogicCode BugReport API. Full details and the exclusion list in [Bug Reporting System](09-bug-reporting).
 
 - `SendBugReportAsync(message, ex?, token)` — POSTs `{ message (formatted report), applicationName, version, userInfo (Environment.UserName), environment, stackTrace }` with header `X-API-KEY`; returns whether the server accepted it. Excluded messages return `false` without any HTTP call; send failures are logged at Debug and swallowed.
 - `IsExcludedFromBugReport(message)` — case-insensitive substring match against 38 known-noise patterns.
@@ -121,7 +121,7 @@ Captures the focused application window and saves it as a PNG. **F8** is handled
 - Location: the `screenshots` folder under `%LocalAppData%\CHDStudio` (created on demand), beside the `logs` folder. When that folder is not writable, the capture falls back to a `screenshots` folder next to the application executable.
 - Filename: `screenshot_yyyy-MM-dd_HH-mm-ss-fff.png`.
 - `TakeScreenshot(Window)` (static) returns the saved path, or `null` on failure (the error is logged).
-- Triggered by the F8 hotkey (see [User Guide](04-user-guide.md#44-screenshot-hotkey-f8)).
+- Triggered by the F8 hotkey (see [User Guide](04-user-guide#44-screenshot-hotkey-f8)).
 
 ---
 
@@ -187,4 +187,4 @@ In-process CHD encoder backed by the [CHDSharp](https://www.nuget.org/packages/C
 - Called from `ConvertToChdAsync`'s local `TryChdSharpInProcessAsync` on a background thread (`Task.Run`), after the input has been prepared (ASCII copy or cue work directory). The staged output is moved into place only after `Encode` returns.
 - The log line is `CHDSHARP: <command> <file>` and mirrors the chdman invocation it replaces; progress is logged through `ChdSharpProgressLogger` (`CHDSHARP: Compressing, N% complete... (ratio=...)`).
 - Because the encoder is always present, `CheckDependenciesAndNotifyUser` never refuses conversion; a missing `chdman` on Windows is only a notice.
-- Tests: `ChdSharpEncoderServiceTests` round-trips `createcd`/`createdvd`/`createhd`/`createraw`/`createld` and verifies each output with `Chd.CheckFile` — see [Testing §11.6](11-testing.md#116-chdbattletest-battleground-historical).
+- Tests: `ChdSharpEncoderServiceTests` round-trips `createcd`/`createdvd`/`createhd`/`createraw`/`createld` and verifies each output with `Chd.CheckFile` — see [Testing §11.6](11-testing#116-chdbattletest-battleground-historical).

@@ -16,7 +16,7 @@ Everything the application persists lives under the per-user AppData folder:
 
 - Configured in `App.axaml.cs` `ConfigureSerilog`.
 - **File sink**: `%LocalAppData%\CHDStudio\logs\CHDStudio-.log`, daily rolling (`RollingInterval.Day`) with a 10 MB size roll (`rollOnFileSizeLimit`), **7 files retained**, minimum level **Debug**, invariant-culture timestamps `{Timestamp:yyyy-MM-dd HH:mm:ss.fff} [{Level:u3}] {Message:lj}{NewLine}{Exception}`.
-- **Debug sink** (visible in the Visual Studio debugger output) and the **BugReportApiSink** (warning+, see [Bug Reporting System](09-bug-reporting.md)).
+- **Debug sink** (visible in the Visual Studio debugger output) and the **BugReportApiSink** (warning+, see [Bug Reporting System](09-bug-reporting)).
 - The in-app **LogViewer** shows the same messages. Lines are queued (oldest dropped past 2,000) and flushed in batches of at most 200 lines every 100 ms, a single line is capped at 2,000 characters, and the text is capped at 50,000 characters (`MaxLogLength`), so a large log cannot freeze the window; the **AppData** title-bar button opens `%LocalAppData%\CHDStudio` in Explorer.
 
 ## 12.2 Screenshots
@@ -29,7 +29,7 @@ Everything the application persists lives under the per-user AppData folder:
 
 Temp directories use the **system temp folder** by default; a folder at a drive root is only created when the system temp path is unsafe to hand to chdman (non-ASCII or near MAX_PATH) or its volume cannot hold the operation:
 
-- Pattern: `CHDStudio_Temp_<guid>` under the system temp folder, or `{drive}\CHDStudio_Temp\` as the fallback (`PathUtils.GetBestTempDirectory`, see [Utilities Reference](08-utilities-reference.md#81-pathutils)).
+- Pattern: `CHDStudio_Temp_<guid>` under the system temp folder, or `{drive}\CHDStudio_Temp\` as the fallback (`PathUtils.GetBestTempDirectory`, see [Utilities Reference](08-utilities-reference#81-pathutils)).
 - Raw CD images that need a generated cue are staged in `{drive}\CHDStudio_Temp\` on the image's own volume, because chdman resolves a cue's `FILE` entry relative to the cue's directory.
 - Used for: archive extraction, CSO decompression, PBP/CCD cue generation, retry-via-temp-copy fallback, and cue work directories.
 - **Cleanup**: temp dirs are deleted after each file is processed; an emptied `CHDStudio_Temp` folder is removed with them, and at startup leftover `CHDStudio_Temp_*` folders (plus stale Explorer extractions older than a day) are removed (`CleanupLeftoverTempDirectories`, `MainWindow.axaml.cs`).
@@ -45,7 +45,7 @@ Temp directories use the **system temp folder** by default; a folder at a drive 
 | `CHDSharp.dll`, `Avalonia` assemblies, etc. | Managed dependencies (copy-local); CHDSharp powers the built-in in-process encoder |
 | `CCDSharp.dll`, `CSOSharp.dll`, `PBPSharp.dll`, `MDSSharp.dll`, `ISZSharp.dll` | In-house libraries |
 
-Legacy leftovers (`logs` and `Resources` folders; `maxcso.exe`, `psxpackager.exe`) are deleted automatically at startup by `LegacyCleanupService` (see [Services Reference](07-services-reference.md#76-legacycleanupservice)). A `Screenshot` folder next to the executable is left alone because it is the fallback location for F8 captures.
+Legacy leftovers (`logs` and `Resources` folders; `maxcso.exe`, `psxpackager.exe`) are deleted automatically at startup by `LegacyCleanupService` (see [Services Reference](07-services-reference#76-legacycleanupservice)). A `Screenshot` folder next to the executable is left alone because it is the fallback location for F8 captures.
 
 ## 12.5 Network Endpoints
 
@@ -55,4 +55,4 @@ Legacy leftovers (`logs` and `Resources` folders; `maxcso.exe`, `psxpackager.exe
 | `https://www.purelogiccode.com/ApplicationStats/stats` | Anonymous usage stats (POST, Bearer token) |
 | `https://api.github.com/repos/purelogiccode/CHDStudio/releases/latest` | Update checks (GET, User-Agent) |
 
-All HTTP traffic goes through the shared `AppHttpClient` singleton (TLS 1.2/1.3, see [Services Reference](07-services-reference.md#71-apphttpclient)).
+All HTTP traffic goes through the shared `AppHttpClient` singleton (TLS 1.2/1.3, see [Services Reference](07-services-reference#71-apphttpclient)).

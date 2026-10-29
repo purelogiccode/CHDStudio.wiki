@@ -151,7 +151,7 @@ gh attestation verify release_<version>_<rid>.zip --repo purelogiccode/CHDStudio
 The `Protect master` ruleset requires a pull request and the CI, CodeQL, Docs
 and Dependency Review checks. Repository admins can bypass it for direct
 maintenance pushes; remove the bypass if every change must go through a PR. See
-[Security & Quality](15-security-and-quality.md) for the full CI/security setup.
+[Security & Quality](15-security-and-quality) for the full CI/security setup.
 
 ## 14.6 Update-check compatibility
 

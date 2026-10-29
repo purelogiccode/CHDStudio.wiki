@@ -27,7 +27,7 @@ Title-bar buttons: **Donate** (opens the project's donation page), **About** (in
 
 ### File list
 
-- Every file matching the supported extensions (see [Overview → Supported Formats](01-overview.md#12-supported-formats)) is listed pre-selected.
+- Every file matching the supported extensions (see [Overview → Supported Formats](01-overview#12-supported-formats)) is listed pre-selected.
 - **Select All** / **Deselect All** toggle the whole list.
 - The list is loaded in chunks (100 items at background priority) to stay responsive on huge folders.
 - When recursive search is on, the **File Name** column shows the path relative to the source folder.
@@ -40,7 +40,7 @@ Title-bar buttons: **Donate** (opens the project's donation page), **About** (in
 4. **`.ccd`** is converted to CUE/BIN (CCDSharp), then converted.
 5. **Everything else** (`.cue`, `.gdi`, `.toc`, `.iso`, `.img`, `.raw`, `.avi`) goes straight to the encoder — `chdman` on Windows, the built-in CHDSharp encoder on Linux/macOS — after cue normalization when applicable and a dependent-file check. On Windows a missing or failing `chdman` also routes the file to the built-in encoder. A **laserdisc AVI** (`.avi`) is encoded with `createld` (the A/V `avhu` codec, one frame per hunk); this is how Daphne/laserdisc dumps are stored.
 
-Each file's encoder mode is chosen automatically (see [Technical Logic](01-overview.md#13-technical-logic-command-selection)) unless Force CD/DVD is set.
+Each file's encoder mode is chosen automatically (see [Technical Logic](01-overview#13-technical-logic-command-selection)) unless Force CD/DVD is set.
 
 ### Advanced behaviors you may observe in the log
 

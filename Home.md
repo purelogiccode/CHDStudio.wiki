@@ -8,22 +8,22 @@ This documentation covers the project from both a user and a developer perspecti
 
 | # | Page | Audience | Contents |
 |---|------|----------|----------|
-| 1 | [Project Overview](01-overview.md) | Everyone | What the app does, key features, supported formats, content-based routing, technical logic |
-| 2 | [Getting Started](02-getting-started.md) | Users & devs | Requirements, installation, building from source, command line usage |
-| 3 | [Architecture](03-architecture.md) | Developers | Solution layout, projects, dependency graph, startup sequence, data flow |
-| 4 | [User Guide](04-user-guide.md) | Users | The four tabs: conversion, verification, extraction, Explorer; options and hotkeys |
-| 5 | [Conversion Pipeline (Technical)](05-conversion-pipeline.md) | Developers | Content resolution, per-format routing, chdman wrapper, cue normalization, ISZ/ECM/Alcohol/split sets, error handling |
-| 6 | [Extraction & Verification (Technical)](06-extraction-and-verification.md) | Developers | CHD extraction internals, verification, file moves, partial-extraction handling |
-| 7 | [Services Reference](07-services-reference.md) | Developers | ArchiveService, UpdateService, StatsService, FileWatcherService, AppHttpClient, more |
-| 8 | [Utilities Reference](08-utilities-reference.md) | Developers | PathUtils, CueNormalizer, CueWorkDirectory, WavHeaderSanitizer, GameFileParser, BinCueGenerator, content detection, ISZ/ECM/Alcohol, more |
-| 9 | [Bug Reporting System](09-bug-reporting.md) | Developers | Bug report API contract, sink, exclusion patterns, environment details |
-| 10 | [Embedded Libraries](10-libraries.md) | Developers | CCDSharp, CSOSharp, PBPSharp, MDSSharp, ISZSharp: purpose, API, integration |
-| 11 | [Testing](11-testing.md) | Developers | Test project layout, coverage by file, integration tests, how to run |
-| 12 | [Application Data](12-application-data.md) | Users & devs | AppData layout: logs, screenshots, temp directories, cleanup |
-| 13 | [Troubleshooting](13-troubleshooting.md) | Users & devs | Common errors, their meaning, and how to resolve them |
-| 14 | [Release & Deployment](14-release-and-deployment.md) | Maintainers | Versioning, six-RID bundle creation, GitHub release, Pages and wiki deployment |
-| 15 | [What's New](WhatsNew.md) | Everyone | The changelog for each release |
-| 16 | [Security & Quality](15-security-and-quality.md) | Everyone | Vulnerability reporting, CodeQL, Dependency Review, Scorecard, Code Quality, branch protection and release provenance |
+| 1 | [Project Overview](01-overview) | Everyone | What the app does, key features, supported formats, content-based routing, technical logic |
+| 2 | [Getting Started](02-getting-started) | Users & devs | Requirements, installation, building from source, command line usage |
+| 3 | [Architecture](03-architecture) | Developers | Solution layout, projects, dependency graph, startup sequence, data flow |
+| 4 | [User Guide](04-user-guide) | Users | The four tabs: conversion, verification, extraction, Explorer; options and hotkeys |
+| 5 | [Conversion Pipeline (Technical)](05-conversion-pipeline) | Developers | Content resolution, per-format routing, chdman wrapper, cue normalization, ISZ/ECM/Alcohol/split sets, error handling |
+| 6 | [Extraction & Verification (Technical)](06-extraction-and-verification) | Developers | CHD extraction internals, verification, file moves, partial-extraction handling |
+| 7 | [Services Reference](07-services-reference) | Developers | ArchiveService, UpdateService, StatsService, FileWatcherService, AppHttpClient, more |
+| 8 | [Utilities Reference](08-utilities-reference) | Developers | PathUtils, CueNormalizer, CueWorkDirectory, WavHeaderSanitizer, GameFileParser, BinCueGenerator, content detection, ISZ/ECM/Alcohol, more |
+| 9 | [Bug Reporting System](09-bug-reporting) | Developers | Bug report API contract, sink, exclusion patterns, environment details |
+| 10 | [Embedded Libraries](10-libraries) | Developers | CCDSharp, CSOSharp, PBPSharp, MDSSharp, ISZSharp: purpose, API, integration |
+| 11 | [Testing](11-testing) | Developers | Test project layout, coverage by file, integration tests, how to run |
+| 12 | [Application Data](12-application-data) | Users & devs | AppData layout: logs, screenshots, temp directories, cleanup |
+| 13 | [Troubleshooting](13-troubleshooting) | Users & devs | Common errors, their meaning, and how to resolve them |
+| 14 | [Release & Deployment](14-release-and-deployment) | Maintainers | Versioning, six-RID bundle creation, GitHub release, Pages and wiki deployment |
+| 15 | [What's New](WhatsNew) | Everyone | The changelog for each release |
+| 16 | [Security & Quality](15-security-and-quality) | Everyone | Vulnerability reporting, CodeQL, Dependency Review, Scorecard, Code Quality, branch protection and release provenance |
 
 ## 🔑 Quick Facts
 
@@ -68,11 +68,11 @@ CHDStudio/
 
 ## 🚀 Where to Start
 
-- **I just want to use the app** → [Getting Started](02-getting-started.md) and [User Guide](04-user-guide.md)
-- **I want to know what changed** → [What's New](WhatsNew.md)
-- **I want to build from source** → [Getting Started → Building from Source](02-getting-started.md#building-from-source)
-- **I want to understand the internals** → [Architecture](03-architecture.md) → [Conversion Pipeline](05-conversion-pipeline.md)
-- **I want to contribute or add tests** → [Testing](11-testing.md)
+- **I just want to use the app** → [Getting Started](02-getting-started) and [User Guide](04-user-guide)
+- **I want to know what changed** → [What's New](WhatsNew)
+- **I want to build from source** → [Getting Started → Building from Source](02-getting-started#building-from-source)
+- **I want to understand the internals** → [Architecture](03-architecture) → [Conversion Pipeline](05-conversion-pipeline)
+- **I want to contribute or add tests** → [Testing](11-testing)
 
 ---
 

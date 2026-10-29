@@ -89,4 +89,4 @@ append-only: copy the new six zips in and never delete older files. The zips
 contain `LICENSE.txt`, `ReadMe.md`, `WhatsNew.md`, the framework-dependent
 single-file application, the platform native libraries and only that RID's
 tools. The .NET runtime is never embedded. See
-[Release & Deployment](14-release-and-deployment.md) for the full routine.
+[Release & Deployment](14-release-and-deployment) for the full routine.

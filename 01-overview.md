@@ -76,7 +76,7 @@ A file's extension is the least reliable thing about it. Every input's leading b
 
 ### Updates & Stability
 - **Automatic update checks** — GitHub releases are checked at startup; the user is offered the download page.
-- **Automated bug reporting** — warning-and-above log events are forwarded to the PureLogicCode BugReport API (see [Bug Reporting System](09-bug-reporting.md)).
+- **Automated bug reporting** — warning-and-above log events are forwarded to the PureLogicCode BugReport API (see [Bug Reporting System](09-bug-reporting)).
 
 ---
 

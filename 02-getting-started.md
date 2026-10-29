@@ -92,7 +92,7 @@ The path is applied in `MainWindow_LoadedAsync` via `SetInputFolder` (`MainWindo
 ### First launch
 
 1. The built-in CHDSharp encoder is always available, so a batch can never be refused for a missing encoder. On Windows only, when the bundled `chdman.exe` is missing or fails the startup probe, a notice explains that every conversion will run on the built-in encoder (status bar indicators + a message box).
-2. Usage statistics are recorded once (anonymous `{ applicationId, version }` POST — see [Services Reference](07-services-reference.md#stats-service)).
+2. Usage statistics are recorded once (anonymous `{ applicationId, version }` POST — see [Services Reference](07-services-reference#stats-service)).
 3. An update check against GitHub releases runs in the background.
 4. Leftover temp directories from crashed sessions and legacy files are cleaned up after a short delay.
 
@@ -111,4 +111,4 @@ Only one instance can run: a global mutex `Global\CHDStudio_SingleInstance` is a
 
 Files appear in the list pre-selected; uncheck any you want to skip. The log pane shows live `chdman` output; the status bar and stat cards show progress, speed, and elapsed time.
 
-See the [User Guide](04-user-guide.md) for all options and the other two workflows (extraction and verification).
+See the [User Guide](04-user-guide) for all options and the other two workflows (extraction and verification).
