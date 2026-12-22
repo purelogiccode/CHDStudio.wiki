@@ -343,11 +343,11 @@ The 10%-step rule matches `EcmImageDecoder`, so a CD-sized image produces about 
 
 ### ChdChecksumReport (`Utilities/ChdChecksumReport.cs`)
 
-`Write(chdPath, progress, token)` and `Write(chdPath, parentPath, progress, token)` compute `SHA-1 | CRC-32 | XXH3-64` over the decompressed content with `Chd.ComputeHashes` and write `<name>.checksums.txt` next to the CHD. The parent overload resolves a differential child. Non-CD images get the whole-image hashes from a `perTrack: false` pass; CD/GD-ROM images get one block per track from a `perTrack: true` pass plus the whole-image hashes from a second `perTrack: false` pass, so the report's top hashes always describe the decompressed image (the CHD header's combined SHA-1 is not a content hash).
+`Write(chdPath, progress, token)` and `Write(chdPath, parentPath, progress, token)` compute `SHA-1 | SHA-256 | CRC-32 | XXH3-64` over the decompressed content with `Chd.ComputeHashes` and write `<name>.checksums.txt` next to the CHD. The parent overload resolves a differential child. Non-CD images get the whole-image hashes from a `perTrack: false` pass; CD/GD-ROM images get one block per track from a `perTrack: true` pass plus the whole-image hashes from a second `perTrack: false` pass, so the report's top hashes always describe the decompressed image (the CHD header's combined SHA-1 is not a content hash).
 
 ### ChdInfoReport (`Utilities/ChdInfoReport.cs`)
 
-`Build(chdPath, parentPath = null)` produces the Explorer's Image Info text: header fields (`Chd.ReadHeader`), unit count, header/map/metadata offsets, raw and combined SHA-1, image type, codec list, metadata tags with short text previews, the track table (start frame, pregap/postgap, padding), the per-codec hunk distribution with stored bytes from `ChdFile.GetHunkInfo` (capped at the first 1,000,000 hunks), and the detected platform/title/serial from `DiscDetector`. It never throws - an unreadable header or failed open is described in the text.
+`Build(chdPath, parentPath = null)` produces the Explorer's Image Info text: header fields (`Chd.ReadHeader`), unit count, header/map/metadata offsets, raw and combined SHA-1, image type and image flags (CD/GD-ROM/DVD/HDD/A-V, differential child, legacy little-endian CDDA), raw header flag decoding, codec list, metadata tags with short text previews, decoded ATA IDENTIFY (`IDNT`) model/serial/firmware/geometry/LBA fields and bounded hex previews for `KEY` and PCMCIA `CIS` metadata, the track table (start frame, pregap/postgap, padding), the per-codec hunk distribution with stored bytes from `ChdFile.GetHunkInfo` (capped at the first 1,000,000 hunks), and the detected platform/title/serial from `DiscDetector`. It never throws - an unreadable header or failed open is described in the text.
 
 ### ChdCompressionPresets (`Utilities/ChdCompressionPresets.cs`)
 
@@ -391,4 +391,16 @@ Bindable row for the file list DataGrids: `FileName` (relative path when searchi
 
 ### PbpExtractionResult (`Models/PbpExtractionResult.cs`)
 
-`Success`, `CueFilePaths` (list), `OutputFolder`, `ErrorCode` (`PbpError?` — distinguishes "not a PlayStation disc image" from real failures), `Error` (human-readable failure description preserved from PBPSharp).
+`Success`, `CueFilePaths` (list), `OutputFolder`, `ErrorCode` (`PbpError?` - distinguishes "not a PlayStation disc image" from real failures), `Error` (human-readable failure description preserved from PBPSharp).
+
+### ChdMetadataEntryItem and ChdMetadataSnapshot (`Models/ChdMetadataEntryItem.cs`, `Models/ChdMetadataSnapshot.cs`)
+
+`ChdMetadataEntryItem` is one metadata row in the metadata editor: `Tag`, `Index` (occurrence index among entries with the same tag), `Data`, `IsText`, `Checksummed`, `Length`, `Preview` (single-line text or hex preview), and `GetEditableText()` (ASCII text without trailing NULs). `ChdMetadataSnapshot` carries `Version`, `CanEdit` (V3+) and the ordered `Entries` list returned by `ChdMetadataService.Load`.
+
+### Blank HD models (`Models/BlankHdGeometryMode.cs`, `Models/BlankHdCreateRequest.cs`, `Models/BlankHdCreateResult.cs`)
+
+`BlankHdGeometryMode` (`Size`, `Chs`, `Template`) selects how the blank disk geometry is derived. `BlankHdCreateRequest` carries the output path, geometry fields, sector/hunk sizes, optional template ID, optional 512-byte IDENT data and compression preset. `BlankHdCreateResult` reports the resolved logical size, CHS geometry, sector/hunk sizes and codec names.
+
+### Extraction format models (`Models/ChdExtractionFormat.cs`, `Models/ChdExtractionLayout.cs`, `Models/ChdCueStyle.cs`)
+
+`ChdExtractionFormat` is the UI selection: `Auto`, `Cd`, `CdSplit`, `Toc`, `Dvd`, `Gdi`, `Hd`, `Avi`. `ChdExtractionLayout` is the concrete CD/GD-ROM layout: `SingleCd`, `SplitCd`, `GdRomCue`, `Gdi`, `Toc`; `ChdExtractionService.ResolveLayout` maps between them. `ChdCueStyle` selects the generated CUE sheet style (`Chdman`, `Redump`, `RedumpCatalog`); `ChdCueStyleInfo` provides the UI display list.

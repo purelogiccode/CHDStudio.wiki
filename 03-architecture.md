@@ -22,7 +22,10 @@ CSharp_CHDStudio.sln
 │   │   ├── ArchiveService.cs              → zip/7z/rar extraction, CSO, 7za fallback
 │   │   ├── BugReportApiSink.cs            → Serilog sink → bug API
 │   │   ├── BugReportService.cs            → bug report client + exclusion list
+│   │   ├── ChdBlankHdService.cs           → blank hard-disk CHD creation (size/CHS/templates/IDENT)
 │   │   ├── ChdExplorerService.cs          → CHD file-system explorer + Image Info report
+│   │   ├── ChdExtractionService.cs        → CD/GD-ROM extraction layouts (CUE, split, Redump, GDI, TOC)
+│   │   ├── ChdMetadataService.cs         → CHD metadata read/add/replace/delete/export (CHDSharp atomic rewrite)
 │   │   ├── ChdSharpEncoderService.cs      → in-process CHD encoder (CHDSharp library)
 │   │   ├── FileEventRecord.cs / FileWatchEventType.cs
 │   │   ├── FileWatcherService.cs          → missing-file diagnostics
@@ -35,7 +38,7 @@ CSharp_CHDStudio.sln
 │   │   └── UpdateService.cs               → GitHub update checks
 │   └── Utilities/
 │       ├── BinCueGenerator.cs             → auto-cue generation for bin-only archives
-│       ├── ChdChecksumReport.cs           → whole-image + per-track SHA-1/CRC-32/XXH3 report writer
+│       ├── ChdChecksumReport.cs           → whole-image + per-track SHA-1/SHA-256/CRC-32/XXH3 report writer
 │       ├── ChdInfoReport.cs               → Explorer Image Info report builder
 │       ├── ChdSharpProgressLogger.cs      → 10%-step CHDSharp progress logging
 │       ├── CueFileLineTransform.cs / CueFileReference.cs / CueNormalizationResult.cs

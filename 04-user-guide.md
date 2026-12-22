@@ -17,6 +17,21 @@ Title-bar buttons: **About** (info dialog, scrollable), **AppData** (opens `%Loc
 3. Adjust options (below).
 4. Review the file list, uncheck anything you don't want, then click **Start Conversion**.
 
+### Create a blank hard-disk CHD
+
+**Create Blank HD CHD...** (next to **Start Conversion**) opens a dialog that creates a zero-filled hard-disk CHD without a source image:
+
+- **Output CHD** - choose the destination `.chd` path.
+- **Geometry** - choose one of:
+  - **Size** - bytes or a `K`/`M`/`G`/`T` suffix (for example `100M`). CHS geometry is guessed like `chdman createhd`; the final logical size is the guessed CHS product, so a size that does not divide evenly can round up slightly.
+  - **CHS geometry** - explicit cylinders, heads and sectors per track.
+  - **Disk template** - one of the 17 MAME hard-disk templates (manufacturer/model, geometry and sector size).
+- **Sector size** and **hunk size** - sector size is fixed by a selected template; hunk size must be between 16 bytes and 1 MiB and a whole multiple of the sector size.
+- **Compression** - **Default** maps to `none` (chdman's blank `createhd` default); **Smallest** tries zstd/lzma/zlib/huff, **Most compatible** uses zlib, **Uncompressed** is `none`.
+- **Optional IDENT file** - a 512-byte ATA IDENTIFY DEVICE file stored as the `IDNT` metadata entry.
+
+The new CHD is written to a `.chdtmp` staging file, deep-verified with CHDSharp, and only then moved to the destination; failures leave any existing file untouched. Progress, cancellation and the result summary use the same status/log area as batch conversion.
+
 ### Options
 
 | Option | Effect |
@@ -29,6 +44,7 @@ Title-bar buttons: **About** (info dialog, scrollable), **AppData** (opens `%Loc
 | **PSP 2048 hunk** | Forces `createdvd` with `-hs 2048`, the hunk size PPSSPP recommends for PSP ISOs. The option checks **Force DVD** automatically and is disabled for delta CHDs, whose parent hunk size must match. |
 | **Compression** | Codec preset for new CHDs: **Default** (chdman-compatible), **Smallest** (zstd/cdzs, requires a recent MAME/libchdr reader), **Most compatible** (zlib/cdzl), **Auto** (per-platform preset), or **Uncompressed** (raw/DVD/HDD/CD; laserdisc output always uses AVHuff). |
 | **Create a delta (child) CHD against a parent** | Stores only the hunks that differ from the selected parent. The parent's hunk and unit sizes must match the selected command. |
+| **Slice start** / **Slice length** | Encodes only part of a raw/HDD/DVD input (`-isb`/`-ib`, in bytes) or an AVI laserdisc input (`-isf`/`-if`, in frames). Leave length blank to encode to the end; slice options do not apply to CD descriptors. |
 
 ### File list
 
@@ -93,7 +109,7 @@ When CHDSharp reports an internal encoder defect during conversion - even if the
 - Verification is fully local: it uses the **CHDSharp** library (`Chd.CheckFile`, `Chd.CheckFileWithParent` or `Chd.CheckFileAndRepair`) to check structural integrity and checksums - no `chdman` process is launched.
 - A differential child is verified against its parent; if auto-detection cannot find the parent, select it explicitly. Header repair is standalone-only because a child's data is resolved through its parent.
 - Success lines show the CHD version and SHA-1, e.g. `V5 — SHA1: 1f2e3d...`.
-- **Checksum report**: when enabled, each verified CHD gets a `<name>.checksums.txt` next to it (following the file into the Success folder) with the whole-image SHA-1, CRC-32 and XXH3-64 plus SHA-1, CRC-32 and XXH3-64 for every track of a CD/GD-ROM image. The whole-image hashes cover the decompressed image (the CHD header's combined SHA-1 is not a content hash, so it is not reused). The hashing pass logs `CHDSHARP: Hashing, N% complete...` and a failure to write the report is a warning, never a verification failure.
+- **Checksum report**: when enabled, each verified CHD gets a `<name>.checksums.txt` next to it (following the file into the Success folder) with the whole-image SHA-1, SHA-256, CRC-32 and XXH3-64 plus SHA-1, SHA-256, CRC-32 and XXH3-64 for every track of a CD/GD-ROM image. The whole-image hashes cover the decompressed image (the CHD header's combined SHA-1 is not a content hash, so it is not reused). The hashing pass logs `CHDSHARP: Hashing, N% complete...` and a failure to write the report is a warning, never a verification failure.
 - Moved files land in `inputFolder\Success` and `inputFolder\Failed` (created automatically). These folders are excluded from subsequent recursive scans.
 - With subfolder search, the relative directory structure is preserved under `Success`/`Failed`.
 - Moving uses retry-with-backoff so transient locks (antivirus/indexer) don't fail the move; a persistent failure is logged and reported but does **not** abort the batch.
@@ -115,17 +131,22 @@ When CHDSharp reports an internal encoder defect during conversion - even if the
 | Choice | Command | Output |
 |--------|---------|--------|
 | **Auto** (default) | Detected from CHD flags | `.cue`, `.iso`, `.gdi`, `.img`, or `.avi` |
-| **CD (.cue)** | `extractcd` | `.cue` + track `.bin` files |
+| **CD (.cue)** | `extractcd` | `.cue` + `.bin` (single BIN for CD; Redump split CUE/BIN for GD-ROM) |
+| **CD split BIN/CUE (.cue)** | `extractcd` | `.cue` + one `.bin` per track (GD-ROM uses the Redump CUE/BIN layout) |
+| **TOC (.toc)** | `extractcd` | `.toc` + single `.bin` (subcode preserved) |
 | **DVD (.iso)** | `extractdvd` | single `.iso` |
-| **GDI (.gdi)** | `extractcd` | `.gdi` + track `.bin` files |
+| **GDI (.gdi)** | `extractcd` | `.gdi` + track `.bin` files (GD-ROM only) |
 | **HDD (.img)** | `extracthd` | single `.img` |
 | **Laserdisc (.avi)** | `extractld` | single `.avi` (A/V CHD) |
 
-Auto-detection reads the CHD flags (via CHDSharp): DVD → `.iso`, hard disk → `.img`, CD/GD-ROM → `.cue` (or `.gdi` when the metadata says `gd-rom`), and a CHD with no CD/DVD/HDD metadata is treated as an **A/V (laserdisc)** image and extracted to `.avi`.
+Auto-detection reads the CHD flags (via CHDSharp: `ChdFile.IsDvd`, `IsHdd`, `IsCd`/`IsGdRom`): DVD → `.iso`, hard disk → `.img`, CD/GD-ROM → `.cue` (or `.gdi` when `ChdFile.IsGdRom` is true), and a CHD with no CD/DVD/HDD metadata is treated as an **A/V (laserdisc)** image and extracted to `.avi`. Choosing **CD (.cue)** explicitly on a GD-ROM emits the Redump split CUE/BIN format with `REM SINGLE-DENSITY AREA` / `REM HIGH-DENSITY AREA` markers and track files numbered by sequence.
+
+The **Write raw 2448-byte frames (include subcode)** option under Options keeps full CD frames for CD, GD-ROM, GDI and split-BIN extraction instead of cooked sectors; TOC output always preserves subcode. GDI output and raw-frame output require the built-in CHDSharp reader (chdman cannot produce them). The **CUE style** selector writes generated CD/GD-ROM CUE sheets as **chdman** (default), **Redump** (no CATALOG line), or **Redump + CATALOG** (adds `CATALOG 0000000000000`). **Slice start** / **Slice length** restrict raw/HDD/DVD extraction to a byte range and laserdisc AVI extraction to a frame range; blank length extracts to the end, and the chdman fallback receives the matching `-isb`/`-ib` or `-isf`/`-if` options.
 
 ### Notes
 
-- Multi-track (CD/GDI) extraction writes into a `_extract_temp_<guid>` directory inside the target folder, then moves the files out; on success the temp dir is removed, on failure it is kept and a warning tells you how many files remain.
+- Multi-track (CD/GDI/TOC) extraction writes into a `_extract_temp_<guid>` directory inside the target folder, then moves the files out; on success the temp dir is removed, on failure it is kept and a warning tells you how many files remain.
+- **Split BIN/CUE** writes one `.bin` per track plus a multi-`FILE` CUE with pregap/postgap info. **CD (.cue)** on a GD-ROM CHD writes the Redump split CUE/BIN layout (including density markers) instead of GDI; **TOC (.toc)** writes a cdrdao descriptor plus a single bin with subcode preserved. **Write raw 2448-byte frames (include subcode)** keeps full raw frames for CD/GD-ROM/GDI/split output (TOC always preserves subcode). **CUE style** selects chdman, Redump, or Redump + CATALOG formatting for the generated CUE sheet (chdman fallback output is converted the same way).
 - A/V (laserdisc) CHDs are extracted **in-process** by CHDSharp (`ExtractLaserDisc`, MAME-parity AVI output) — chdman is only a fallback.
 - Corrupt CHD files fail fast with the CHDSharp error message ("Not a valid CHD file", "Invalid or corrupt data", "Cannot open file", …) and the batch continues.
 - **Delete original CHD after a successful extraction** removes the source CHD only on success.
@@ -140,10 +161,11 @@ Auto-detection reads the CHD flags (via CHDSharp): DVD → `.iso`, hard disk →
 2. **Output Folder** - where the recompressed CHDs go. If it is the same as the input folder, the output is named `<name>.recompressed.chd` so the source is never overwritten.
 3. Choose a **Compression** preset (Default, Smallest, Most compatible, Auto, or Uncompressed).
 4. For a differential child CHD, select its **Parent CHD** or leave auto-detection enabled. The output is written as a standalone CHD, which also makes it usable in the Explorer.
-5. Optionally enable deep verification, legacy metadata upgrade, or deleting the original after success.
-6. Click **Start Recompression**.
+5. *(Optional)* Enter a **Hunk size (bytes)** override (`copy -hs`; 16 to 1 MiB and a multiple of the source's unit size), enable **Write as a delta (child) CHD against an output parent** and select the output parent CHD (`copy -op`), or set **Slice start** / **Slice length** (`copy -isb/-ib`) to recompress only a byte range of the decompressed source. Delta output is verified against that parent.
+6. Optionally enable deep verification, legacy metadata upgrade, or deleting the original after success.
+7. Click **Start Recompression**.
 
-Recompression uses CHDSharp's `ChdEncoder.Copy`, so metadata is preserved (and legacy CD/GD tags can be upgraded). A child source is resolved through its parent and consolidated into a standalone output. Uncompressed output is available for raw/DVD/HDD and CD CHDs; laserdisc sources fall back to the compatible AVHuff codec set.
+Recompression uses CHDSharp's `ChdEncoder.Copy`, so metadata is preserved (and legacy CD/GD tags can be upgraded). A child source is resolved through its parent and consolidated into a standalone output unless delta output is selected. Uncompressed output is available for raw/DVD/HDD and CD CHDs; laserdisc sources fall back to the compatible AVHuff codec set. A sliced output is a standalone CHD containing only the selected byte range and is verified as a normal image.
 
 ## 4.5 Explorer
 
@@ -151,7 +173,15 @@ Recompression uses CHDSharp's `ChdEncoder.Copy`, so metadata is preserved (and l
 2. The app detects the disc platform from sector content and preselects the matching **File System** parser; you can still override it manually. PlayStation (Auto) remains the fallback and parses ISO 9660 on both CD and DVD images.
 3. Browse folders in the grid; double-click a folder to enter it, a file to extract and open it, or use **Extract...** to save the selected file/folder.
 
-**Image Info** (expander under the parser drop-down) shows a read-only report built from the CHD header and map: version, hunk/unit sizes, logical size, unit count, header/map/metadata offsets, raw and combined SHA-1, image type, codecs, metadata tags, the CD/GD-ROM track table (including pregap/postgap/start/padding), the per-codec hunk distribution with stored bytes, and the detected platform/title/serial (the scan is capped at the first 1,000,000 hunks for very large images).
+**Image Info** (expander under the parser drop-down) shows a read-only report built from the CHD header and map: version, hunk/unit sizes, logical size, unit count, header/map/metadata offsets, raw and combined SHA-1, image type and image flags (CD/GD-ROM/DVD/HDD/A-V, differential child, legacy endianness), codecs, metadata tags, decoded ATA IDENTIFY (`IDNT`) model/serial/firmware/geometry/LBA fields plus `KEY` and PCMCIA `CIS` hex previews, the CD/GD-ROM track table (including pregap/postgap/start/padding), the per-codec hunk distribution with stored bytes, and the detected platform/title/serial (the scan is capped at the first 1,000,000 hunks for very large images).
+
+**Edit Metadata...** (next to Image Info) opens the metadata editor. It lists each entry with its tag, occurrence index, byte size, checksum flag and a text/binary preview, and lets you:
+- add a new 4-character ASCII tag with a text value (stored as printable ASCII plus a trailing NUL like `chdman addmeta`) or a binary file value;
+- replace the selected entry's value and checksum flag (the tag and occurrence index stay fixed);
+- delete the selected entry after confirmation; or
+- export the selected entry's raw bytes to a file.
+
+Metadata editing requires CHD v3 or newer (v1/v2 files have no metadata section) and works on standalone images; consolidate a differential child on the Recompress tab first. Each change uses CHDSharp's atomic metadata rewrite: it copies the CHD to a temporary file, appends the new metadata chain, updates the combined SHA-1 for V4/V5 and replaces the original file, leaving the hunk map, image data and raw SHA-1 untouched. The dialog shows an indeterminate progress bar and blocks closing while the rewrite runs; the Explorer closes its image before editing and reopens it afterwards so the new metadata is reflected everywhere.
 
 A differential child CHD cannot be parsed directly by the Explorer; use the **Recompress CHD** tab to consolidate it with its parent into a standalone CHD first.
 
